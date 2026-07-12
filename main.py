@@ -44,11 +44,11 @@ def algorithim(l,start,end):
         if current==endindex:
             count=0
             while True:
-                camefrom[current].color=PURPLE
+                if camefrom[current]==startindex:
+                    break
+                camefrom[current].color=TURQUOISE
                 count+=1
                 current=camefrom[current]
-                if current==startindex:
-                    break
             return True #DONE
         for neighbor in current.neighbors:
             temp_g_score=g_score[current]+1     #PLUS ONE CAN BE WEIGHTED
@@ -60,16 +60,17 @@ def algorithim(l,start,end):
                     count+=1
                     openset.put((f_score[neighbor],count,neighbor))
                     opensethashforqueue.add(neighbor)
-                    if l[neighbor.col*50+neighbor.row].color!=PURPLE or l[neighbor.col*50+neighbor.row].color!=ORANGE:
+                    if l[neighbor.col*50+neighbor.row].color!=PURPLE and l[neighbor.col*50+neighbor.row].color!=ORANGE:
                         l[neighbor.col*50+neighbor.row].color=GREEN
         for i in range(len(l)):
             l[i].draw()
         if current!=start:
-            if l[current.col*50+current.row].color!=PURPLE or l[current.col*50+current.row].color!=ORANGE:
+            if l[current.col*50+current.row].color!=PURPLE and l[current.col*50+current.row].color!=ORANGE:
                 l[current.col*50+current.row].color=RED
         pygame.display.update()
+        time.sleep(wait)
     return False
-
+wait=0
 class Node:
     
     def __init__(s,row,col,color,fixed):
@@ -92,7 +93,6 @@ class Node:
                         if not s.fixed:
                             if finding==False:
                                 s.wasclicked=True
-                                
                                 if s.color==WHITE:
                                     s.color=BLACK
                                 elif s.color==BLACK:
@@ -140,7 +140,8 @@ for i in range(50):
         else:
             lnodes.append(Node(j,i,WHITE,False))
 breaktrue=False
-started=False
+delete=True
+output=False
 while True:
     window.fill(YELLOW)
     
@@ -157,14 +158,38 @@ while True:
     
     mousepos=pygame.mouse.get_pos()
     mousestate=pygame.mouse.get_pressed()
-    if keys[pygame.K_SPACE] and not started:
+    if keys[pygame.K_SPACE] and not output and orange!=None and purple!=None:
         for i in range(len(lnodes)):
             lnodes[i].get_neighbors(lnodes)
-        algorithim(lnodes,orange,purple)
-    if not started:
-        for i in range(len(lnodes)):
-            lnodes[i].draw()
-            orange,purple = lnodes[i].clickedon(mousestate,mousepos,orange,purple)
+        output=algorithim(lnodes,orange,purple)
+        if output==False:
+            time.sleep(10)
+            lnodes=[]
+            for i in range(50):
+                for j in range(50):
+                    if j==0 or j==49 or i==0 or i==49:
+                        lnodes.append(Node(j,i,BLACK,True))
+                    else:
+                        lnodes.append(Node(j,i,WHITE,False))
+                    orange=None
+                    purple=None 
+    else:
+        if output==True:
+            if delete:
+                time.sleep(10)
+                lnodes=[]
+                for i in range(50):
+                    for j in range(50):
+                        if j==0 or j==49 or i==0 or i==49:
+                            lnodes.append(Node(j,i,BLACK,True))
+                        else:
+                            lnodes.append(Node(j,i,WHITE,False))
+                        orange=None
+                        purple=None
+                output=False
+    for i in range(len(lnodes)):
+        lnodes[i].draw()
+        orange,purple = lnodes[i].clickedon(mousestate,mousepos,orange,purple)
         
         
     pygame.display.update()
